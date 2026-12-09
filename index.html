@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Евгений — Личное портфолио • AI-разработка</title>
+  <!-- Предварительное подключение к CDN и шрифтам для ускорения старта -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <script src="https://cdn.tailwindcss.com"></script>
   <script crossorigin src="https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js"></script>
   <script crossorigin src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js"></script>
@@ -15,14 +20,24 @@
   <script type="text/babel">
     const { useState, useEffect, useRef, useMemo, useCallback } = React;
 
+    // На GitHub Pages берём файлы напрямую с быстрого CDN того же домена (./),
+    // а в локальном предпросмотре используем raw.githubusercontent.com
+    const GITHUB_RAW_BASE = 'https://raw.githubusercontent.com/barinov14chef/siteprimer/main/';
+    const IS_GITHUB_PAGES =
+      typeof window !== 'undefined' && window.location.hostname.endsWith('github.io');
+
+    const getAssetUrl = (fileName) => {
+      const encoded = encodeURIComponent(fileName);
+      return IS_GITHUB_PAGES ? `./${encoded}` : `${GITHUB_RAW_BASE}${encoded}`;
+    };
+
     /**
      * ============================================================================
-     * 0. INLINE SVG ICONS (ZERO EXTERNAL ICON BUNDLE DEPENDENCIES)
+     * 0. INLINE SVG ICONS (ZERO EXTERNAL DEPENDENCIES)
      * ============================================================================
      */
-    const IconBase = ({ className = 'w-4 h-4', children, ...props }) => (
+    const SvgIcon = ({ className = 'w-4 h-4', children, ...props }) => (
       <svg
-        xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
@@ -37,37 +52,37 @@
       </svg>
     );
 
-    const ArrowLeft = (p) => <IconBase {...p}><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></IconBase>;
-    const ArrowRight = (p) => <IconBase {...p}><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></IconBase>;
-    const ArrowUpRight = (p) => <IconBase {...p}><path d="M7 7h10v10" /><path d="M7 17 17 7" /></IconBase>;
-    const Check = (p) => <IconBase {...p}><path d="M20 6 9 17l-5-5" /></IconBase>;
-    const Copy = (p) => <IconBase {...p}><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></IconBase>;
-    const Menu = (p) => <IconBase {...p}><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></IconBase>;
-    const X = (p) => <IconBase {...p}><path d="M18 6 6 18" /><path d="m6 6 12 12" /></IconBase>;
-    const Mail = (p) => <IconBase {...p}><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></IconBase>;
-    const Sparkles = (p) => <IconBase {...p}><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /><path d="M20 3v4" /><path d="M22 5h-4" /><path d="M4 17v2" /><path d="M5 18H3" /></IconBase>;
-    const RefreshCw = (p) => <IconBase {...p}><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></IconBase>;
-    const Heart = (p) => <IconBase {...p}><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></IconBase>;
-    const Search = (p) => <IconBase {...p}><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></IconBase>;
-    const Trash2 = (p) => <IconBase {...p}><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /><line x1="10" x2="10" y1="11" y2="17" /><line x1="14" x2="14" y1="11" y2="17" /></IconBase>;
-    const Eye = (p) => <IconBase {...p}><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /><circle cx="12" cy="12" r="3" /></IconBase>;
-    const AlertCircle = (p) => <IconBase {...p}><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></IconBase>;
-    const Layers = (p) => <IconBase {...p}><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" /><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" /><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" /></IconBase>;
-    const Bookmark = (p) => <IconBase {...p}><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" /></IconBase>;
-    const Wand2 = (p) => <IconBase {...p}><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72" /><path d="m14 7 3 3" /><path d="M5 6v4" /><path d="M19 14v4" /><path d="M10 2v2" /><path d="M7 8H3" /><path d="M21 16h-4" /><path d="M11 3H9" /></IconBase>;
-    const Mic = (p) => <IconBase {...p}><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><line x1="12" x2="12" y1="19" y2="22" /></IconBase>;
-    const Volume2 = (p) => <IconBase {...p}><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><path d="M15.54 8.46a5 5 0 0 1 0 7.07" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14" /></IconBase>;
-    const VolumeX = (p) => <IconBase {...p}><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><line x1="22" x2="16" y1="9" y2="15" /><line x1="16" x2="22" y1="9" y2="15" /></IconBase>;
-    const Clock = (p) => <IconBase {...p}><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></IconBase>;
-    const Music2 = (p) => <IconBase {...p}><circle cx="8" cy="18" r="4" /><path d="M12 18V2l7 4" /></IconBase>;
-    const SlidersHorizontal = (p) => <IconBase {...p}><line x1="21" x2="14" y1="4" y2="4" /><line x1="10" x2="3" y1="4" y2="4" /><line x1="21" x2="12" y1="12" y2="12" /><line x1="8" x2="3" y1="12" y2="12" /><line x1="21" x2="16" y1="20" y2="20" /><line x1="12" x2="3" y1="20" y2="20" /><line x1="14" x2="14" y1="2" y2="6" /><line x1="8" x2="8" y1="10" y2="14" /><line x1="16" x2="16" y1="18" y2="22" /></IconBase>;
-    const Zap = (p) => <IconBase {...p}><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></IconBase>;
-    const Film = (p) => <IconBase {...p}><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M7 3v18" /><path d="M3 7.5h4" /><path d="M3 12h18" /><path d="M3 16.5h4" /><path d="M17 3v18" /><path d="M17 7.5h4" /><path d="M17 16.5h4" /></IconBase>;
-    const Headphones = (p) => <IconBase {...p}><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" /></IconBase>;
-    const Radio = (p) => <IconBase {...p}><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9" /><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5" /><circle cx="12" cy="12" r="2" /><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5" /><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19" /></IconBase>;
-    const ExternalLink = (p) => <IconBase {...p}><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></IconBase>;
-    const Play = (p) => <IconBase {...p}><polygon points="6 3 20 12 6 21 6 3" /></IconBase>;
-    const Pause = (p) => <IconBase {...p}><rect x="6" y="4" width="4" height="16" /><rect x="14" y="4" width="4" height="16" /></IconBase>;
+    const ArrowLeft = (p) => (<SvgIcon {...p}><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></SvgIcon>);
+    const ArrowRight = (p) => (<SvgIcon {...p}><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></SvgIcon>);
+    const ArrowUpRight = (p) => (<SvgIcon {...p}><path d="M7 7h10v10" /><path d="M7 17 17 7" /></SvgIcon>);
+    const Check = (p) => (<SvgIcon {...p}><path d="M20 6 9 17l-5-5" /></SvgIcon>);
+    const Copy = (p) => (<SvgIcon {...p}><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></SvgIcon>);
+    const Menu = (p) => (<SvgIcon {...p}><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></SvgIcon>);
+    const X = (p) => (<SvgIcon {...p}><path d="M18 6 6 18" /><path d="m6 6 12 12" /></SvgIcon>);
+    const Mail = (p) => (<SvgIcon {...p}><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></SvgIcon>);
+    const Sparkles = (p) => (<SvgIcon {...p}><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /><path d="M20 3v4" /><path d="M22 5h-4" /><path d="M4 17v2" /><path d="M5 18H3" /></SvgIcon>);
+    const RefreshCw = (p) => (<SvgIcon {...p}><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></SvgIcon>);
+    const Heart = (p) => (<SvgIcon {...p}><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></SvgIcon>);
+    const Search = (p) => (<SvgIcon {...p}><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></SvgIcon>);
+    const Trash2 = (p) => (<SvgIcon {...p}><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /><line x1="10" x2="10" y1="11" y2="17" /><line x1="14" x2="14" y1="11" y2="17" /></SvgIcon>);
+    const Eye = (p) => (<SvgIcon {...p}><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /><circle cx="12" cy="12" r="3" /></SvgIcon>);
+    const AlertCircle = (p) => (<SvgIcon {...p}><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></SvgIcon>);
+    const Layers = (p) => (<SvgIcon {...p}><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" /><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" /><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" /></SvgIcon>);
+    const Bookmark = (p) => (<SvgIcon {...p}><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" /></SvgIcon>);
+    const Wand2 = (p) => (<SvgIcon {...p}><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72" /><path d="m14 7 3 3" /><path d="M5 6v4" /><path d="M19 14v4" /><path d="M10 2v2" /><path d="M7 8H3" /><path d="M21 16h-4" /><path d="M11 3H9" /></SvgIcon>);
+    const Mic = (p) => (<SvgIcon {...p}><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><line x1="12" x2="12" y1="19" y2="22" /></SvgIcon>);
+    const Volume2 = (p) => (<SvgIcon {...p}><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><path d="M15.54 8.46a5 5 0 0 1 0 7.07" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14" /></SvgIcon>);
+    const VolumeX = (p) => (<SvgIcon {...p}><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><line x1="22" x2="16" y1="9" y2="15" /><line x1="16" x2="22" y1="9" y2="15" /></SvgIcon>);
+    const Clock = (p) => (<SvgIcon {...p}><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></SvgIcon>);
+    const Music2 = (p) => (<SvgIcon {...p}><circle cx="8" cy="18" r="4" /><path d="M12 18V2l7 4" /></SvgIcon>);
+    const SlidersHorizontal = (p) => (<SvgIcon {...p}><line x1="21" x2="14" y1="4" y2="4" /><line x1="10" x2="3" y1="4" y2="4" /><line x1="21" x2="12" y1="12" y2="12" /><line x1="8" x2="3" y1="12" y2="12" /><line x1="21" x2="16" y1="20" y2="20" /><line x1="12" x2="3" y1="20" y2="20" /><line x1="14" x2="14" y1="2" y2="6" /><line x1="8" x2="8" y1="10" y2="14" /><line x1="16" x2="16" y1="18" y2="22" /></SvgIcon>);
+    const Zap = (p) => (<SvgIcon {...p}><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" /></SvgIcon>);
+    const Film = (p) => (<SvgIcon {...p}><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M7 3v18" /><path d="M3 7.5h4" /><path d="M3 12h18" /><path d="M3 16.5h4" /><path d="M17 3v18" /><path d="M17 7.5h4" /><path d="M17 16.5h4" /></SvgIcon>);
+    const Headphones = (p) => (<SvgIcon {...p}><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" /></SvgIcon>);
+    const Radio = (p) => (<SvgIcon {...p}><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9" /><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5" /><circle cx="12" cy="12" r="2" /><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5" /><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19" /></SvgIcon>);
+    const ExternalLink = (p) => (<SvgIcon {...p}><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></SvgIcon>);
+    const Play = (p) => (<SvgIcon {...p}><polygon points="6 3 20 12 6 21 6 3" /></SvgIcon>);
+    const Pause = (p) => (<SvgIcon {...p}><rect x="14" y="4" width="4" height="16" rx="1" /><rect x="6" y="4" width="4" height="16" rx="1" /></SvgIcon>);
 
     /**
      * ============================================================================
@@ -457,42 +472,42 @@
       {
         id: 'gemini',
         name: 'Google Gemini',
-        src: `https://raw.githubusercontent.com/barinov14chef/siteprimer/main/${encodeURIComponent('гемини.png')}`,
+        src: getAssetUrl('гемини.png'),
         url: 'https://gemini.google.com/app?hl=ru',
         perimeterIndex: 0,
       },
       {
         id: 'suno',
         name: 'SUNO',
-        src: `https://raw.githubusercontent.com/barinov14chef/siteprimer/main/${encodeURIComponent('суно.png')}`,
+        src: getAssetUrl('суно.png'),
         url: 'https://suno.com/discover',
         perimeterIndex: 1,
       },
       {
         id: 'gpt',
         name: 'ChatGPT',
-        src: `https://raw.githubusercontent.com/barinov14chef/siteprimer/main/${encodeURIComponent('гпт.png')}`,
+        src: getAssetUrl('гпт.png'),
         url: 'https://chatgpt.com',
         perimeterIndex: 2,
       },
       {
         id: 'alice',
         name: 'Алиса',
-        src: `https://raw.githubusercontent.com/barinov14chef/siteprimer/main/${encodeURIComponent('алиса.png')}`,
+        src: getAssetUrl('алиса.png'),
         url: 'https://alice.yandex.ru',
         perimeterIndex: 3,
       },
       {
         id: 'deepseek',
         name: 'DeepSeek',
-        src: `https://raw.githubusercontent.com/barinov14chef/siteprimer/main/${encodeURIComponent('дипсик.png')}`,
+        src: getAssetUrl('дипсик.png'),
         url: 'https://chat.deepseek.com/sign_in',
         perimeterIndex: 4,
       },
       {
         id: 'claude',
         name: 'Claude',
-        src: `https://raw.githubusercontent.com/barinov14chef/siteprimer/main/${encodeURIComponent('клод.png')}`,
+        src: getAssetUrl('клод.png'),
         url: 'https://claude.com',
         perimeterIndex: 5,
       },
@@ -628,6 +643,7 @@
               src={logo.src}
               alt={logo.name}
               loading="eager"
+              decoding="async"
               onError={() => setUseFallback(true)}
               className="w-full h-full object-contain block pointer-events-none"
             />
@@ -642,8 +658,8 @@
      * ============================================================================
      */
     const HERO_VIDEO_SOURCES = [
-      'https://raw.githubusercontent.com/barinov14chef/siteprimer/main/vid1.mp4',
-      'https://github.com/barinov14chef/siteprimer/raw/refs/heads/main/vid1.mp4',
+      getAssetUrl('vid1.mp4'),
+      `${GITHUB_RAW_BASE}vid1.mp4`,
     ];
 
     const HeroBackgroundVideo = () => {
@@ -1761,7 +1777,7 @@
         subtitle: 'SUNO AI',
         badge: '2 ИИ песни',
         bottomLines: ['Новые треки', 'совсем скоро'],
-        src: `https://raw.githubusercontent.com/barinov14chef/siteprimer/main/${encodeURIComponent('музло.png')}`,
+        src: getAssetUrl('музло.png'),
         fallbackGradient: 'linear-gradient(135deg, #07193B 0%, #123E8F 55%, #246BFD 100%)',
         borderColor: 'rgba(59, 130, 246, 0.42)',
         glowColor: 'rgba(36, 107, 253, 0.26)',
@@ -1774,7 +1790,7 @@
         subtitle: 'Gemini',
         badge: '1 видео',
         bottomLines: ['Ждите новые', 'генерации'],
-        src: `https://raw.githubusercontent.com/barinov14chef/siteprimer/main/${encodeURIComponent('кинцо.png')}`,
+        src: getAssetUrl('кинцо.png'),
         fallbackGradient: 'linear-gradient(135deg, #07261A 0%, #125E3E 55%, #22A06B 100%)',
         borderColor: 'rgba(52, 211, 153, 0.42)',
         glowColor: 'rgba(16, 185, 129, 0.24)',
@@ -1787,7 +1803,7 @@
         subtitle: 'ChatGPT, Gemini',
         badge: 'Веб и интерфейс',
         bottomLines: ['Посмотреть', 'проекты'],
-        src: `https://raw.githubusercontent.com/barinov14chef/siteprimer/main/${encodeURIComponent('код.png')}`,
+        src: getAssetUrl('код.png'),
         fallbackGradient: 'linear-gradient(135deg, #1B0C30 0%, #4A1F7D 55%, #7C3AED 100%)',
         borderColor: 'rgba(168, 85, 247, 0.42)',
         glowColor: 'rgba(147, 51, 234, 0.26)',
@@ -1823,7 +1839,8 @@
         <img
           src={card.src}
           alt={card.title}
-          loading="eager"
+          loading="lazy"
+          decoding="async"
           onLoad={handleLoad}
           onError={() => setUseFallback(true)}
           style={{ transform: card.imgTransform }}
@@ -2324,9 +2341,9 @@
         artist: 'Евгений • SUNO AI',
         tag: 'SUNO AI',
         genre: 'Авторский ИИ-трек',
-        duration: '--:--',
-        cover: `https://raw.githubusercontent.com/barinov14chef/siteprimer/main/${encodeURIComponent('Внемаршрута.png')}`,
-        src: `https://raw.githubusercontent.com/barinov14chef/siteprimer/main/${encodeURIComponent('Вне маршрута.mp3')}`,
+        duration: '3:51',
+        cover: getAssetUrl('Внемаршрута.png'),
+        src: getAssetUrl('Вне маршрута.mp3'),
       },
       {
         id: 'track-2',
@@ -2335,9 +2352,9 @@
         artist: 'Евгений • SUNO AI',
         tag: 'SUNO AI',
         genre: 'Авторский ИИ-трек',
-        duration: '--:--',
-        cover: `https://raw.githubusercontent.com/barinov14chef/siteprimer/main/${encodeURIComponent('пылкийтанец.jpg')}`,
-        src: `https://raw.githubusercontent.com/barinov14chef/siteprimer/main/${encodeURIComponent('Пылкий танец.mp3')}`,
+        duration: '5:30',
+        cover: getAssetUrl('пылкийтанец.jpg'),
+        src: getAssetUrl('Пылкий танец.mp3'),
       },
     ];
 
@@ -2367,6 +2384,39 @@
         () => MUSIC_TRACK_SLOTS.find((t) => t.id === activeTrackId) || null,
         [activeTrackId]
       );
+
+      useEffect(() => {
+        // Не нагружаем сеть аудиофайлами при открытии сайта:
+        // догружаем длительность только при открытии музыкального окна и если она неизвестна
+        if (!isOpen) return undefined;
+        let cancelled = false;
+        const loaders = [];
+
+        MUSIC_TRACK_SLOTS.forEach((slot) => {
+          if (!slot.src || (slot.duration && slot.duration !== '--:--')) return;
+          const probe = new Audio();
+          probe.preload = 'metadata';
+          const onMeta = () => {
+            if (!cancelled && Number.isFinite(probe.duration) && probe.duration > 0) {
+              setTrackDurations((prev) => ({
+                ...prev,
+                [slot.id]: formatAudioTime(probe.duration),
+              }));
+            }
+          };
+          probe.addEventListener('loadedmetadata', onMeta);
+          probe.src = slot.src;
+          loaders.push({ probe, onMeta });
+        });
+
+        return () => {
+          cancelled = true;
+          loaders.forEach(({ probe, onMeta }) => {
+            probe.removeEventListener('loadedmetadata', onMeta);
+            probe.src = '';
+          });
+        };
+      }, [isOpen]);
 
       useEffect(() => {
         const audio = audioRef.current;
@@ -2454,36 +2504,6 @@
           e.currentTarget.releasePointerCapture(e.pointerId);
         } catch (_) {}
       };
-
-      useEffect(() => {
-        let cancelled = false;
-        const loaders = [];
-
-        MUSIC_TRACK_SLOTS.forEach((slot) => {
-          if (!slot.src) return;
-          const probe = new Audio();
-          probe.preload = 'metadata';
-          const onMeta = () => {
-            if (!cancelled && Number.isFinite(probe.duration) && probe.duration > 0) {
-              setTrackDurations((prev) => ({
-                ...prev,
-                [slot.id]: formatAudioTime(probe.duration),
-              }));
-            }
-          };
-          probe.addEventListener('loadedmetadata', onMeta);
-          probe.src = slot.src;
-          loaders.push({ probe, onMeta });
-        });
-
-        return () => {
-          cancelled = true;
-          loaders.forEach(({ probe, onMeta }) => {
-            probe.removeEventListener('loadedmetadata', onMeta);
-            probe.src = '';
-          });
-        };
-      }, []);
 
       useEffect(() => {
         if (!isOpen) {
@@ -2890,7 +2910,8 @@
     const SUNO_STORAGE_KEY = 'suno_prompt_lab_favorites_v1';
     const SUNO_GEMINI_MODEL = 'gemini-3-flash-preview';
     const SUNO_RESULT_CARD_BG_SOURCES = [
-      'https://raw.githubusercontent.com/barinov14chef/siteprimer/main/ba78894e-b071-4475-a1cb-5b7f27afee46.png',
+      getAssetUrl('ba78894e-b071-4475-a1cb-5b7f27afee46.png'),
+      `${GITHUB_RAW_BASE}ba78894e-b071-4475-a1cb-5b7f27afee46.png`,
     ];
 
     const SUNO_GENRE_OPTIONS = [
@@ -4263,6 +4284,8 @@ Return ONLY valid JSON matching the schema.`;
                                   <img
                                     src={SUNO_RESULT_CARD_BG_SOURCES[0]}
                                     alt=""
+                                    loading="lazy"
+                                    decoding="async"
                                     referrerPolicy="no-referrer"
                                     onError={(e) => {
                                       const target = e.currentTarget;
@@ -4734,12 +4757,13 @@ Return ONLY valid JSON matching the schema.`;
      * 6.5. VIDEO PROJECT PAGE (OPENED FROM GREEN "ВИДЕО" CARD)
      * ============================================================================
      */
-    const VIDEO_PAGE_SOURCES = [
-      'https://raw.githubusercontent.com/barinov14chef/siteprimer/main/vid2.mp4',
-      'https://github.com/barinov14chef/siteprimer/raw/refs/heads/main/vid2.mp4',
-    ];
-    const VIDEO_GDRIVE_PREVIEW_URL =
-      'https://drive.google.com/file/d/1YUBwMRymYR8w_MTPDoMOk_HAWzwojw_Q/preview';
+    const VIDEO_PAGE_SOURCES = Array.from(
+      new Set([
+        getAssetUrl('vid2.mp4'),
+        `${GITHUB_RAW_BASE}vid2.mp4`,
+        'https://github.com/barinov14chef/siteprimer/raw/refs/heads/main/vid2.mp4',
+      ])
+    );
 
     const VideoPageBackground = () => {
       const bgVideoRef = useRef(null);
@@ -4846,20 +4870,14 @@ Return ONLY valid JSON matching the schema.`;
       const playerContainerRef = useRef(null);
       const videoRef = useRef(null);
       const progressContainerRef = useRef(null);
-      const localFileInputRef = useRef(null);
       const controlsBarRef = useRef(null);
 
-      const loadTimeoutRef = useRef(null);
       const hideControlsTimerRef = useRef(null);
-      const localObjectUrlRef = useRef(null);
       const isDraggingRef = useRef(false);
       const sourceIndexRef = useRef(0);
-      const isIframeModeRef = useRef(false);
-      const isBlockedRef = useRef(false);
 
       const [isLoading, setIsLoading] = useState(true);
-      const [isBlocked, setIsBlocked] = useState(false);
-      const [isIframeMode, setIsIframeMode] = useState(false);
+      const [hasLoadError, setHasLoadError] = useState(false);
       const [isPlaying, setIsPlaying] = useState(false);
       const [isMuted, setIsMuted] = useState(false);
       const [isFullscreen, setIsFullscreen] = useState(false);
@@ -4869,14 +4887,6 @@ Return ONLY valid JSON matching the schema.`;
       const [duration, setDuration] = useState(0);
       const [progressPercent, setProgressPercent] = useState(0);
       const [videoRatio, setVideoRatio] = useState(16 / 9);
-
-      useEffect(() => {
-        isIframeModeRef.current = isIframeMode;
-      }, [isIframeMode]);
-
-      useEffect(() => {
-        isBlockedRef.current = isBlocked;
-      }, [isBlocked]);
 
       const showControls = useCallback((autoHide = true) => {
         setControlsVisible(true);
@@ -4896,61 +4906,40 @@ Return ONLY valid JSON matching the schema.`;
         }
       }, []);
 
-      const showBlockedCard = useCallback(() => {
-        if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current);
-        setIsLoading(false);
-        setIsBlocked(true);
-        showControls(false);
-      }, [showControls]);
+      const loadSourceByIndex = useCallback((index) => {
+        if (index >= VIDEO_PAGE_SOURCES.length) {
+          setIsLoading(false);
+          setHasLoadError(true);
+          return;
+        }
 
-      const loadSourceByIndex = useCallback(
-        (index) => {
-          if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current);
-          if (index >= VIDEO_PAGE_SOURCES.length) {
-            showBlockedCard();
-            return;
-          }
+        const video = videoRef.current;
+        if (!video) return;
 
-          const video = videoRef.current;
-          if (!video) return;
-
-          sourceIndexRef.current = index;
-          setIsLoading(true);
-          video.src = VIDEO_PAGE_SOURCES[index];
-          video.load();
-
-          loadTimeoutRef.current = setTimeout(() => {
-            const v = videoRef.current;
-            if (v && v.readyState === 0 && !isIframeModeRef.current && !localObjectUrlRef.current) {
-              loadSourceByIndex(sourceIndexRef.current + 1);
-            }
-          }, 5000);
-        },
-        [showBlockedCard]
-      );
+        sourceIndexRef.current = index;
+        setHasLoadError(false);
+        setIsLoading(true);
+        video.src = VIDEO_PAGE_SOURCES[index];
+        video.load();
+      }, []);
 
       useEffect(() => {
         loadSourceByIndex(0);
 
         return () => {
-          if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current);
           if (hideControlsTimerRef.current) clearTimeout(hideControlsTimerRef.current);
-          if (localObjectUrlRef.current) {
-            URL.revokeObjectURL(localObjectUrlRef.current);
-            localObjectUrlRef.current = null;
-          }
         };
       }, [loadSourceByIndex]);
 
       const togglePlay = useCallback(() => {
         const video = videoRef.current;
-        if (!video || isIframeModeRef.current || isBlockedRef.current) return;
+        if (!video || hasLoadError) return;
         if (video.paused || video.ended) {
           video.play().catch(() => {});
         } else {
           video.pause();
         }
-      }, []);
+      }, [hasLoadError]);
 
       const toggleMute = useCallback(() => {
         const video = videoRef.current;
@@ -5025,7 +5014,6 @@ Return ONLY valid JSON matching the schema.`;
             setIsExpandedView(false);
             return;
           }
-          if (isIframeModeRef.current) return;
           const tag = document.activeElement && document.activeElement.tagName;
           if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
@@ -5065,19 +5053,17 @@ Return ONLY valid JSON matching the schema.`;
       }, [togglePlay, toggleFullscreen, toggleMute, showControls, isExpandedView]);
 
       const handleVideoError = () => {
-        if (localObjectUrlRef.current || isIframeModeRef.current) return;
         loadSourceByIndex(sourceIndexRef.current + 1);
       };
 
       const handleLoadedMetadata = () => {
         const video = videoRef.current;
         if (!video) return;
-        if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current);
         if (video.videoWidth > 0 && video.videoHeight > 0) {
           setVideoRatio(video.videoWidth / video.videoHeight);
         }
         setIsLoading(false);
-        setIsBlocked(false);
+        setHasLoadError(false);
         setDuration(video.duration || 0);
         setCurrentTime(video.currentTime || 0);
         setIsPlaying(!video.paused && !video.ended);
@@ -5139,32 +5125,6 @@ Return ONLY valid JSON matching the schema.`;
           e.currentTarget.releasePointerCapture(e.pointerId);
         } catch (_) {}
         showControls(true);
-      };
-
-      const handleLocalFileChange = (e) => {
-        const file = e.target.files && e.target.files[0];
-        const video = videoRef.current;
-        if (!file || !video) return;
-
-        if (localObjectUrlRef.current) {
-          URL.revokeObjectURL(localObjectUrlRef.current);
-        }
-        const objectUrl = URL.createObjectURL(file);
-        localObjectUrlRef.current = objectUrl;
-
-        setIsBlocked(false);
-        setIsLoading(true);
-        video.src = objectUrl;
-        video.load();
-        video.play().catch(() => {});
-      };
-
-      const handleOpenGdrivePlayer = () => {
-        if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current);
-        if (videoRef.current) videoRef.current.pause();
-        setIsIframeMode(true);
-        setIsBlocked(false);
-        setIsLoading(true);
       };
 
       const handleBackClick = (e) => {
@@ -5271,95 +5231,64 @@ Return ONLY valid JSON matching the schema.`;
                 </span>
               </div>
 
-              {!isIframeMode && (
-                <div
-                  onMouseMove={() => showControls(true)}
-                  onTouchStart={() => showControls(true)}
-                  className="relative w-full h-full bg-black"
-                >
-                  <video
-                    ref={videoRef}
-                    className={`w-full h-full cursor-pointer ${
-                      isAnyFullscreen ? 'object-contain' : 'object-cover'
-                    }`}
-                    playsInline
-                    preload="metadata"
-                    onClick={togglePlay}
-                    onError={handleVideoError}
-                    onLoadedMetadata={handleLoadedMetadata}
-                    onPlay={handlePlayEvent}
-                    onPause={handlePauseOrEndEvent}
-                    onEnded={handlePauseOrEndEvent}
-                    onTimeUpdate={handleTimeUpdate}
-                  />
+              <div
+                onMouseMove={() => showControls(true)}
+                onTouchStart={() => showControls(true)}
+                className="relative w-full h-full bg-black"
+              >
+                <video
+                  ref={videoRef}
+                  className={`w-full h-full cursor-pointer ${
+                    isAnyFullscreen ? 'object-contain' : 'object-cover'
+                  }`}
+                  playsInline
+                  preload="auto"
+                  onClick={togglePlay}
+                  onError={handleVideoError}
+                  onLoadedMetadata={handleLoadedMetadata}
+                  onLoadedData={() => setIsLoading(false)}
+                  onCanPlay={() => setIsLoading(false)}
+                  onPlay={handlePlayEvent}
+                  onPause={handlePauseOrEndEvent}
+                  onEnded={handlePauseOrEndEvent}
+                  onTimeUpdate={handleTimeUpdate}
+                />
 
-                  {!isBlocked && (
+                {!hasLoadError && !isLoading && (
+                  <button
+                    type="button"
+                    onClick={togglePlay}
+                    aria-label="Воспроизвести видео"
+                    className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[72px] h-[72px] sm:w-[82px] sm:h-[82px] rounded-2xl bg-[rgba(15,22,36,0.6)] backdrop-blur-md border border-white/15 flex items-center justify-center text-white shadow-[0_12px_36px_rgba(0,0,0,0.5)] hover:bg-[rgba(37,99,235,0.75)] hover:scale-105 active:scale-95 transition-all duration-300 z-20 cursor-pointer ${
+                      isPlaying ? 'opacity-0 pointer-events-none scale-90' : 'opacity-100'
+                    }`}
+                  >
+                    <svg className="w-8 h-8 ml-1" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M8 5.14v14l11-7-11-7z" />
+                    </svg>
+                  </button>
+                )}
+
+                {hasLoadError && (
+                  <div className="absolute inset-x-4 top-1/2 -translate-y-[58%] max-w-[420px] mx-auto p-5 sm:p-6 rounded-2xl bg-[rgba(15,22,36,0.82)] backdrop-blur-[20px] border border-[rgba(255,255,255,0.14)] shadow-[0_16px_48px_rgba(0,0,0,0.6)] text-center z-30">
+                    <h2 className="text-[15px] sm:text-[16px] font-bold text-white mb-1.5">
+                      Не удалось загрузить видео
+                    </h2>
+                    <p className="text-[13px] text-white/70 leading-relaxed mb-4">
+                      Проверьте подключение к интернету и попробуйте загрузить видео ещё раз.
+                    </p>
                     <button
                       type="button"
-                      onClick={togglePlay}
-                      aria-label="Воспроизвести видео"
-                      className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[72px] h-[72px] sm:w-[82px] sm:h-[82px] rounded-2xl bg-[rgba(15,22,36,0.6)] backdrop-blur-md border border-white/15 flex items-center justify-center text-white shadow-[0_12px_36px_rgba(0,0,0,0.5)] hover:bg-[rgba(37,99,235,0.75)] hover:scale-105 active:scale-95 transition-all duration-300 z-20 cursor-pointer ${
-                        isPlaying ? 'opacity-0 pointer-events-none scale-90' : 'opacity-100'
-                      }`}
+                      onClick={() => loadSourceByIndex(0)}
+                      className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#3B82F6] hover:from-[#1D4ED8] hover:to-[#2563EB] text-white text-[13px] font-semibold shadow-[0_6px_20px_rgba(37,99,235,0.4)] transition-all duration-200 cursor-pointer"
                     >
-                      <svg className="w-8 h-8 ml-1" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M8 5.14v14l11-7-11-7z" />
-                      </svg>
+                      Повторить загрузку
                     </button>
-                  )}
+                  </div>
+                )}
 
-                  {isBlocked && (
-                    <div className="absolute inset-x-4 top-1/2 -translate-y-[58%] max-w-[480px] mx-auto p-5 sm:p-6 rounded-2xl bg-[rgba(15,22,36,0.78)] backdrop-blur-[20px] border border-[rgba(255,255,255,0.14)] shadow-[0_16px_48px_rgba(0,0,0,0.6)] text-center z-30">
-                      <div className="w-10 h-10 mx-auto mb-3 rounded-full bg-blue-500/15 border border-blue-400/30 flex items-center justify-center text-blue-400">
-                        <svg
-                          className="w-5 h-5"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <circle cx="12" cy="12" r="10" />
-                          <line x1="12" y1="8" x2="12" y2="12" />
-                          <line x1="12" y1="16" x2="12.01" y2="16" />
-                        </svg>
-                      </div>
-                      <h2 className="text-[15px] sm:text-[16px] font-bold text-white mb-1.5">
-                        Прямой поток ограничен Google Drive
-                      </h2>
-                      <p className="text-[13px] text-white/70 leading-relaxed mb-5">
-                        Google Drive заблокировал прямой MP4-поток для кастомного плеера. Вы можете
-                        загрузить локальный файл для проверки плеера или открыть стандартный плеер.
-                      </p>
-                      <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5">
-                        <button
-                          type="button"
-                          onClick={() => localFileInputRef.current && localFileInputRef.current.click()}
-                          className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#3B82F6] hover:from-[#1D4ED8] hover:to-[#2563EB] text-white text-[13px] font-semibold shadow-[0_6px_20px_rgba(37,99,235,0.4)] transition-all duration-200 cursor-pointer"
-                        >
-                          Выбрать локальный MP4
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleOpenGdrivePlayer}
-                          className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-white/90 hover:text-white text-[13px] font-semibold transition-all duration-200 cursor-pointer"
-                        >
-                          Открыть стандартный плеер Google Drive
-                        </button>
-                      </div>
-                      <input
-                        ref={localFileInputRef}
-                        type="file"
-                        accept="video/*"
-                        onChange={handleLocalFileChange}
-                        className="hidden"
-                      />
-                    </div>
-                  )}
-
-                  <div
-                    ref={controlsBarRef}
+                <div
+                  ref={controlsBarRef}
                     onMouseEnter={() => showControls(false)}
                     onMouseLeave={() => showControls(true)}
                     className={`absolute bottom-4 left-4 right-4 h-[52px] rounded-full bg-[rgba(15,22,36,0.55)] backdrop-blur-[20px] backdrop-saturate-[140%] border border-[rgba(255,255,255,0.16)] px-2 sm:px-2.5 flex items-center gap-2.5 sm:gap-3.5 shadow-[0_8px_32px_rgba(0,0,0,0.45)] transition-opacity duration-300 z-20 ${
@@ -5497,20 +5426,6 @@ Return ONLY valid JSON matching the schema.`;
                     </button>
                   </div>
                 </div>
-              )}
-
-              {isIframeMode && (
-                <div className="relative w-full h-full">
-                  <iframe
-                    src={VIDEO_GDRIVE_PREVIEW_URL}
-                    title="Видеоплеер Google Drive"
-                    onLoad={() => setIsLoading(false)}
-                    className="w-full h-full border-0 block"
-                    allow="autoplay; fullscreen"
-                    allowFullScreen
-                  />
-                </div>
-              )}
             </section>
           </main>
         </div>
