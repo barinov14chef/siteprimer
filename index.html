@@ -3,245 +3,71 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Евгений — Личное портфолио и AI-проекты</title>
+  <title>Евгений — Личное портфолио • AI-разработка</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script crossorigin src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
-  <script crossorigin src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js"></script>
+  <script crossorigin src="https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
 </head>
-<body class="bg-[#02050B] text-[#F3F6FC] antialiased">
+<body class="bg-[#02050B] text-[#F3F6FC]">
   <div id="root"></div>
 
-  <script type="text/babel" data-presets="react">
+  <script type="text/babel">
     const { useState, useEffect, useRef, useMemo, useCallback } = React;
 
     /**
-     * Встроенные векторные иконки в точном стиле Lucide (без внешних зависимостей),
-     * чтобы исключить ошибки загрузки и несовместимость UMD-сборок.
+     * ============================================================================
+     * 0. INLINE SVG ICONS (ZERO EXTERNAL ICON BUNDLE DEPENDENCIES)
+     * ============================================================================
      */
-    const makeIcon = (renderPaths) => {
-      const IconComponent = ({ className = '', strokeWidth = 2, ...rest }) => (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={strokeWidth}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className={className}
-          aria-hidden="true"
-          {...rest}
-        >
-          {renderPaths()}
-        </svg>
-      );
-      return IconComponent;
-    };
+    const IconBase = ({ className = 'w-4 h-4', children, ...props }) => (
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={className}
+        aria-hidden="true"
+        {...props}
+      >
+        {children}
+      </svg>
+    );
 
-    const ArrowLeft = makeIcon(() => (
-      <>
-        <path d="m12 19-7-7 7-7" />
-        <path d="M19 12H5" />
-      </>
-    ));
-    const ArrowRight = makeIcon(() => (
-      <>
-        <path d="M5 12h14" />
-        <path d="m12 5 7 7-7 7" />
-      </>
-    ));
-    const ArrowUpRight = makeIcon(() => (
-      <>
-        <path d="M7 7h10v10" />
-        <path d="M7 17 17 7" />
-      </>
-    ));
-    const Check = makeIcon(() => <path d="M20 6 9 17l-5-5" />);
-    const Copy = makeIcon(() => (
-      <>
-        <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-      </>
-    ));
-    const Menu = makeIcon(() => (
-      <>
-        <line x1="4" x2="20" y1="12" y2="12" />
-        <line x1="4" x2="20" y1="6" y2="6" />
-        <line x1="4" x2="20" y1="18" y2="18" />
-      </>
-    ));
-    const X = makeIcon(() => (
-      <>
-        <path d="M18 6 6 18" />
-        <path d="m6 6 12 12" />
-      </>
-    ));
-    const Mail = makeIcon(() => (
-      <>
-        <rect width="20" height="16" x="2" y="4" rx="2" />
-        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-      </>
-    ));
-    const Sparkles = makeIcon(() => (
-      <>
-        <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
-        <path d="M20 3v4" />
-        <path d="M22 5h-4" />
-        <path d="M4 17v2" />
-        <path d="M5 18H3" />
-      </>
-    ));
-    const RefreshCw = makeIcon(() => (
-      <>
-        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
-        <path d="M21 3v5h-5" />
-        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
-        <path d="M8 16H3v5" />
-      </>
-    ));
-    const Heart = makeIcon(() => (
-      <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
-    ));
-    const Search = makeIcon(() => (
-      <>
-        <circle cx="11" cy="11" r="8" />
-        <path d="m21 21-4.3-4.3" />
-      </>
-    ));
-    const Trash2 = makeIcon(() => (
-      <>
-        <path d="M3 6h18" />
-        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-        <line x1="10" x2="10" y1="11" y2="17" />
-        <line x1="14" x2="14" y1="11" y2="17" />
-      </>
-    ));
-    const Eye = makeIcon(() => (
-      <>
-        <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
-        <circle cx="12" cy="12" r="3" />
-      </>
-    ));
-    const AlertCircle = makeIcon(() => (
-      <>
-        <circle cx="12" cy="12" r="10" />
-        <line x1="12" x2="12" y1="8" y2="12" />
-        <line x1="12" x2="12.01" y1="16" y2="16" />
-      </>
-    ));
-    const Layers = makeIcon(() => (
-      <>
-        <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" />
-        <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" />
-        <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" />
-      </>
-    ));
-    const Bookmark = makeIcon(() => (
-      <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
-    ));
-    const Wand2 = makeIcon(() => (
-      <>
-        <path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72" />
-        <path d="m14 7 3 3" />
-        <path d="M5 6v4" />
-        <path d="M19 14v4" />
-        <path d="M10 2v2" />
-        <path d="M7 8H3" />
-        <path d="M21 16h-4" />
-        <path d="M11 3H9" />
-      </>
-    ));
-    const Mic = makeIcon(() => (
-      <>
-        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-        <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-        <line x1="12" x2="12" y1="19" y2="22" />
-      </>
-    ));
-    const Volume2 = makeIcon(() => (
-      <>
-        <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" />
-        <path d="M16 9a5 5 0 0 1 0 6" />
-        <path d="M19.364 18.364a9 9 0 0 0 0-12.728" />
-      </>
-    ));
-    const VolumeX = makeIcon(() => (
-      <>
-        <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" />
-        <line x1="22" x2="16" y1="9" y2="15" />
-        <line x1="16" x2="22" y1="9" y2="15" />
-      </>
-    ));
-    const Clock = makeIcon(() => (
-      <>
-        <circle cx="12" cy="12" r="10" />
-        <polyline points="12 6 12 12 16 14" />
-      </>
-    ));
-    const Music2 = makeIcon(() => (
-      <>
-        <circle cx="8" cy="18" r="4" />
-        <path d="M12 18V2l7 4" />
-      </>
-    ));
-    const SlidersHorizontal = makeIcon(() => (
-      <>
-        <line x1="21" x2="14" y1="4" y2="4" />
-        <line x1="10" x2="3" y1="4" y2="4" />
-        <line x1="21" x2="12" y1="12" y2="12" />
-        <line x1="8" x2="3" y1="12" y2="12" />
-        <line x1="21" x2="16" y1="20" y2="20" />
-        <line x1="12" x2="3" y1="20" y2="20" />
-        <line x1="14" x2="14" y1="2" y2="6" />
-        <line x1="8" x2="8" y1="10" y2="14" />
-        <line x1="16" x2="16" y1="18" y2="22" />
-      </>
-    ));
-    const Zap = makeIcon(() => (
-      <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />
-    ));
-    const Film = makeIcon(() => (
-      <>
-        <rect width="18" height="18" x="3" y="3" rx="2" />
-        <path d="M7 3v18" />
-        <path d="M3 7.5h4" />
-        <path d="M3 12h18" />
-        <path d="M3 16.5h4" />
-        <path d="M17 3v18" />
-        <path d="M17 7.5h4" />
-        <path d="M17 16.5h4" />
-      </>
-    ));
-    const Headphones = makeIcon(() => (
-      <path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" />
-    ));
-    const Radio = makeIcon(() => (
-      <>
-        <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9" />
-        <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5" />
-        <circle cx="12" cy="12" r="2" />
-        <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5" />
-        <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19" />
-      </>
-    ));
-    const ExternalLink = makeIcon(() => (
-      <>
-        <path d="M15 3h6v6" />
-        <path d="M10 14 21 3" />
-        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-      </>
-    ));
-    const Play = makeIcon(() => <polygon points="6 3 20 12 6 21 6 3" />);
-    const Pause = makeIcon(() => (
-      <>
-        <rect x="14" y="4" width="4" height="16" rx="1" />
-        <rect x="6" y="4" width="4" height="16" rx="1" />
-      </>
-    ));
+    const ArrowLeft = (p) => <IconBase {...p}><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></IconBase>;
+    const ArrowRight = (p) => <IconBase {...p}><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></IconBase>;
+    const ArrowUpRight = (p) => <IconBase {...p}><path d="M7 7h10v10" /><path d="M7 17 17 7" /></IconBase>;
+    const Check = (p) => <IconBase {...p}><path d="M20 6 9 17l-5-5" /></IconBase>;
+    const Copy = (p) => <IconBase {...p}><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></IconBase>;
+    const Menu = (p) => <IconBase {...p}><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></IconBase>;
+    const X = (p) => <IconBase {...p}><path d="M18 6 6 18" /><path d="m6 6 12 12" /></IconBase>;
+    const Mail = (p) => <IconBase {...p}><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></IconBase>;
+    const Sparkles = (p) => <IconBase {...p}><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /><path d="M20 3v4" /><path d="M22 5h-4" /><path d="M4 17v2" /><path d="M5 18H3" /></IconBase>;
+    const RefreshCw = (p) => <IconBase {...p}><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></IconBase>;
+    const Heart = (p) => <IconBase {...p}><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></IconBase>;
+    const Search = (p) => <IconBase {...p}><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></IconBase>;
+    const Trash2 = (p) => <IconBase {...p}><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /><line x1="10" x2="10" y1="11" y2="17" /><line x1="14" x2="14" y1="11" y2="17" /></IconBase>;
+    const Eye = (p) => <IconBase {...p}><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /><circle cx="12" cy="12" r="3" /></IconBase>;
+    const AlertCircle = (p) => <IconBase {...p}><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></IconBase>;
+    const Layers = (p) => <IconBase {...p}><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" /><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" /><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" /></IconBase>;
+    const Bookmark = (p) => <IconBase {...p}><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" /></IconBase>;
+    const Wand2 = (p) => <IconBase {...p}><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72" /><path d="m14 7 3 3" /><path d="M5 6v4" /><path d="M19 14v4" /><path d="M10 2v2" /><path d="M7 8H3" /><path d="M21 16h-4" /><path d="M11 3H9" /></IconBase>;
+    const Mic = (p) => <IconBase {...p}><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><line x1="12" x2="12" y1="19" y2="22" /></IconBase>;
+    const Volume2 = (p) => <IconBase {...p}><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><path d="M15.54 8.46a5 5 0 0 1 0 7.07" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14" /></IconBase>;
+    const VolumeX = (p) => <IconBase {...p}><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><line x1="22" x2="16" y1="9" y2="15" /><line x1="16" x2="22" y1="9" y2="15" /></IconBase>;
+    const Clock = (p) => <IconBase {...p}><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></IconBase>;
+    const Music2 = (p) => <IconBase {...p}><circle cx="8" cy="18" r="4" /><path d="M12 18V2l7 4" /></IconBase>;
+    const SlidersHorizontal = (p) => <IconBase {...p}><line x1="21" x2="14" y1="4" y2="4" /><line x1="10" x2="3" y1="4" y2="4" /><line x1="21" x2="12" y1="12" y2="12" /><line x1="8" x2="3" y1="12" y2="12" /><line x1="21" x2="16" y1="20" y2="20" /><line x1="12" x2="3" y1="20" y2="20" /><line x1="14" x2="14" y1="2" y2="6" /><line x1="8" x2="8" y1="10" y2="14" /><line x1="16" x2="16" y1="18" y2="22" /></IconBase>;
+    const Zap = (p) => <IconBase {...p}><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></IconBase>;
+    const Film = (p) => <IconBase {...p}><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M7 3v18" /><path d="M3 7.5h4" /><path d="M3 12h18" /><path d="M3 16.5h4" /><path d="M17 3v18" /><path d="M17 7.5h4" /><path d="M17 16.5h4" /></IconBase>;
+    const Headphones = (p) => <IconBase {...p}><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" /></IconBase>;
+    const Radio = (p) => <IconBase {...p}><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9" /><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5" /><circle cx="12" cy="12" r="2" /><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5" /><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19" /></IconBase>;
+    const ExternalLink = (p) => <IconBase {...p}><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></IconBase>;
+    const Play = (p) => <IconBase {...p}><polygon points="6 3 20 12 6 21 6 3" /></IconBase>;
+    const Pause = (p) => <IconBase {...p}><rect x="6" y="4" width="4" height="16" /><rect x="14" y="4" width="4" height="16" /></IconBase>;
 
     /**
      * ============================================================================
@@ -267,7 +93,7 @@
 
     /**
      * ============================================================================
-     * 2. GLOBAL STYLES, TYPOGRAPHY (MANROPE & UNBOUNDED) & MOTION CHOREOGRAPHY
+     * 2. GLOBAL STYLES, TYPOGRAPHY (MANROPE) & MOTION CHOREOGRAPHY
      * ============================================================================
      */
     const GlobalStyles = () => (
@@ -3164,7 +2990,7 @@
         'Bold, unexpected genre-blending, inventive sound design, and creative rhythmic or textural twist.',
     };
 
-    async function sunoFetchWithBackoff(url, options, maxRetries = 3) {
+    async function sunoFetchWithBackoff(url, options, maxRetries = 1) {
       let attempt = 0;
       while (attempt <= maxRetries) {
         try {
@@ -3190,7 +3016,7 @@
           throw err;
         }
       }
-      throw new Error('Не удалось связаться с Gemini API. Проверьте подключение и повторите попытку.');
+      throw new Error('Не удалось связаться с Gemini API.');
     }
 
     function getEffectiveSunoGenres(form) {
@@ -3199,6 +3025,217 @@
         list.push(form.customGenre.trim());
       }
       return list.length > 0 ? list.join(', ') : 'Electronic';
+    }
+
+    /**
+     * Встроенный интеллектуальный генератор промптов для Suno AI.
+     * Срабатывает автоматически, если Gemini API недоступен (например, на GitHub Pages без API-ключа).
+     */
+    const SUNO_LOCAL_GENRE_PROFILES = {
+      Electronic: {
+        subgenres: ['Future Electronic', 'Melodic Techno', 'Electro Pop', 'Progressive Electronic'],
+        instruments: ['Analog Synthesizers', 'Deep Sub-Bass', 'Punchy Drum Machine', 'Arpeggiated Leads', 'Atmospheric Pads', 'Sidechained Chords'],
+        titles: ['Neon Pulse', 'Electric Horizon', 'Digital Drift', 'Midnight Circuit', 'Signal Glow', 'Voltage Dreams'],
+      },
+      Cinematic: {
+        subgenres: ['Hybrid Orchestral', 'Film Score', 'Trailer Epic', 'Modern Classical Score'],
+        instruments: ['Orchestral Strings', 'Solo Cello', 'Epic Brass', 'Taiko Percussion', 'Grand Piano', 'Sub Risers'],
+        titles: ['Beyond the Horizon', 'Frozen Citadel', 'Rise of Dawn', 'Silent Empire', 'Echoes of Fate', 'Last Odyssey'],
+      },
+      Ambient: {
+        subgenres: ['Atmospheric Ambient', 'Space Chillout', 'Downtempo Drone', 'Lo-Fi Ambient'],
+        instruments: ['Warm Tape Pads', 'Felt Piano', 'Ethereal Textures', 'Soft Vinyl Crackle', 'Reverb Guitar', 'Subtle Chimes'],
+        titles: ['Drifting Clouds', 'Quiet Reflections', 'Velvet Dusk', 'Still Water', 'Lunar Mist', 'Soft Horizon'],
+      },
+      'Hip-Hop': {
+        subgenres: ['Modern Trap', 'Boom Bap', 'Cloud Rap', 'Atmospheric Hip-Hop'],
+        instruments: ['Heavy 808 Bass', 'Crisp Hi-Hats', 'Punchy Snare', 'Moody Piano Loop', 'Filtered Synth', 'Vocal Chops'],
+        titles: ['Night Boulevard', 'Concrete Echo', 'Shadow Flow', 'Midnight Hustle', 'Crown & Smoke', 'City Lights'],
+      },
+      Pop: {
+        subgenres: ['Synth Pop', 'Indie Pop', 'Modern Dance Pop', 'Dream Pop'],
+        instruments: ['Glossy Synths', 'Tight Bassline', 'Crisp Pop Drums', 'Clean Electric Guitar', 'Pluck Leads', 'Warm Keys'],
+        titles: ['Starlight Fever', 'Golden Hour', 'Chasing Sparks', 'Electric Heart', 'Summer Mirage', 'Neon Kiss'],
+      },
+      Rock: {
+        subgenres: ['Alternative Rock', 'Modern Arena Rock', 'Post-Rock', 'Electronic Rock'],
+        instruments: ['Overdriven Electric Guitar', 'Driving Bass Guitar', 'Acoustic Drum Kit', 'Power Chords', 'Atmospheric Delays', 'Synth Layer'],
+        titles: ['Shattered Sky', 'Burning Asphalt', 'Static Thunder', 'Wild Gravity', 'Iron Pulse', 'Edge of Tomorrow'],
+      },
+      'Deep House': {
+        subgenres: ['Melodic Deep House', 'Organic House', 'Late-Night Deep House', 'Progressive House'],
+        instruments: ['Warm Organ Bass', 'Four-on-the-Floor Kick', 'Lush Rhodes Chords', 'Shaker Percussion', 'Filtered Plucks', 'Airy Pads'],
+        titles: ['Velvet Groove', 'Midnight Lounge', 'Oceanic Pulse', 'Afterhours Drift', 'Deep Mirage', 'Indigo Waves'],
+      },
+      Synthwave: {
+        subgenres: ['Retro Synthwave', 'Darksynth', 'Outrun 80s', 'Cyberpunk Synthwave'],
+        instruments: ['Juno-106 Synths', 'Gated Reverb Drums', 'Rolling Analog Bass', 'Retro Arpeggios', 'Neon Lead Synth', 'Tape Saturation'],
+        titles: ['Neon Highway', 'Cyber Rain 1989', 'Midnight Outrun', 'Chrome Horizon', 'Laser Night', 'Arcade Ghost'],
+      },
+      Classical: {
+        subgenres: ['Neoclassical', 'Chamber Orchestra', 'Contemporary Piano', 'Symphonic Suite'],
+        instruments: ['Grand Piano', 'String Quartet', 'Solo Violin', 'Concert Harp', 'Warm Woodwinds', 'Cello Ensemble'],
+        titles: ['Winter Nocturne', 'Prelude in Blue', 'Velvet Waltz', 'Autumn Elegy', 'Moonlight Etude', 'Silver Sonata'],
+      },
+      Jazz: {
+        subgenres: ['Nu-Jazz', 'Lo-Fi Jazz', 'Smooth Lounge Jazz', 'Modern Acid Jazz'],
+        instruments: ['Fender Rhodes', 'Upright Bass', 'Brushed Drums', 'Warm Saxophone', 'Muted Trumpet', 'Jazz Guitar'],
+        titles: ['Blue Velvet Coffee', 'Rainy Saxophone', 'Midnight Quartet', 'Smoky Lounge', 'Amber Swing', 'Late Train'],
+      },
+    };
+
+    const SUNO_LOCAL_MOOD_MAP = {
+      Epic: { tags: 'epic, heroic, grand scale, powerful climax', ru: 'масштабное и торжественное звучание с мощной кульминацией' },
+      Dark: { tags: 'dark, moody, brooding tension, nocturnal atmosphere', ru: 'мрачная, напряжённая ночная атмосфера' },
+      Energetic: { tags: 'energetic, driving rhythm, high momentum, uplifting punch', ru: 'драйвовый ритм и высокий заряд энергии' },
+      Melancholic: { tags: 'melancholic, bittersweet chords, emotional, nostalgic', ru: 'глубокая меланхолия и ностальгическая мелодика' },
+      Relaxing: { tags: 'relaxing, soothing, warm, laid-back groove', ru: 'спокойное, тёплое и расслабляющее звучание' },
+      Mysterious: { tags: 'mysterious, enigmatic, hypnotic, shadowy ambience', ru: 'загадочная, гипнотическая атмосфера с интригой' },
+      Inspirational: { tags: 'inspirational, hopeful, soaring melodies, bright lift', ru: 'вдохновляющее и светлое развитие мелодии' },
+      Romantic: { tags: 'romantic, intimate, warm harmonies, dreamy feel', ru: 'тёплое, чувственное и романтичное настроение' },
+    };
+
+    const SUNO_LOCAL_TEMPO_BPM = {
+      Slow: [72, 78, 84, 88],
+      Medium: [98, 106, 114, 120],
+      Fast: [128, 134, 140, 148],
+      Dynamic: [95, 112, 126, 136],
+    };
+
+    const SUNO_IDEA_KEYWORDS = [
+      { regex: /дожд|ливн|rain|storm|мокр/i, tag: 'rainy night ambience', inst: 'Rain Texture' },
+      { regex: /ноч|night|полуноч|темн|midnight/i, tag: 'late-night nocturnal vibe', inst: null },
+      { regex: /город|мегаполис|city|улиц|cyber|кибер|неон|neon/i, tag: 'neon urban soundscape', inst: 'Neon Synth Lead' },
+      { regex: /космос|звезд|space|galaxy|галактик|лун/i, tag: 'cosmic wide stereo space', inst: 'Celestial Pad' },
+      { regex: /бас|bass|808|саб|глубок/i, tag: 'deep resonant sub-bass', inst: 'Deep Sub-Bass' },
+      { regex: /гитар|guitar|риф|рок/i, tag: 'expressive guitar layers', inst: 'Electric Guitar' },
+      { regex: /пиан|piano|фортеп|клавиш/i, tag: 'emotive piano motif', inst: 'Felt Piano' },
+      { regex: /скрипк|виолончел|оркестр|струн|cello|violin|string/i, tag: 'sweeping orchestral strings', inst: 'Solo Cello' },
+      { regex: /море|океан|пляж|волн|закат|sea|ocean|sunset/i, tag: 'warm sunset coastal haze', inst: 'Breezy Pad' },
+      { regex: /винил|lofi|лоуфай|кофе|уют|вечер/i, tag: 'warm vinyl crackle, lo-fi tape warmth', inst: 'Vinyl Texture' },
+      { regex: /танц|клуб|грув|club|dance|groove|бит/i, tag: 'hypnotic club groove', inst: 'Punchy Kick' },
+    ];
+
+    function pickRandomDistinct(arr, count, seedOffset = 0) {
+      const copy = [...arr];
+      const result = [];
+      let salt = Date.now() + seedOffset * 97;
+      while (copy.length > 0 && result.length < count) {
+        salt = (salt * 1664525 + 1013904223) % 4294967296;
+        const idx = salt % copy.length;
+        result.push(copy.splice(idx, 1)[0]);
+      }
+      return result;
+    }
+
+    function buildLocalSingleVariation(form, targetLabel, seedOffset = 0, previousPrompt = '') {
+      const effectiveGenres = getEffectiveSunoGenres(form);
+      const primaryGenreKey = form.genres.find((g) => g !== 'Custom' && SUNO_LOCAL_GENRE_PROFILES[g]) || 'Electronic';
+      const profile = SUNO_LOCAL_GENRE_PROFILES[primaryGenreKey] || SUNO_LOCAL_GENRE_PROFILES.Electronic;
+      const moodInfo = SUNO_LOCAL_MOOD_MAP[form.mood] || SUNO_LOCAL_MOOD_MAP.Epic;
+      const bpmList = SUNO_LOCAL_TEMPO_BPM[form.tempo] || SUNO_LOCAL_TEMPO_BPM.Medium;
+      const bpm = bpmList[(Math.floor(Math.random() * bpmList.length) + seedOffset) % bpmList.length];
+
+      const ideaText = (form.idea || '').trim();
+      const matchedTags = [];
+      const matchedInst = [];
+      SUNO_IDEA_KEYWORDS.forEach((rule) => {
+        if (rule.regex.test(ideaText)) {
+          matchedTags.push(rule.tag);
+          if (rule.inst) matchedInst.push(rule.inst);
+        }
+      });
+
+      const vocalTag =
+        form.compositionType === 'With vocals'
+          ? 'expressive airy vocals, emotional vocal hook, clean vocal mix'
+          : 'Instrumental, no vocals';
+
+      const baseInst = pickRandomDistinct(profile.instruments, 3, seedOffset + 1);
+      const subgenre = pickRandomDistinct(profile.subgenres, 1, seedOffset + 2)[0];
+
+      let variationPrompt = '';
+      let description = '';
+      let instruments = [...new Set([...matchedInst, ...baseInst])].slice(0, 4);
+      let titlePool = profile.titles;
+
+      if (targetLabel === 'Variation 01 Original') {
+        variationPrompt = [
+          vocalTag,
+          effectiveGenres,
+          subgenre,
+          instruments.join(', '),
+          matchedTags.slice(0, 2).join(', '),
+          moodInfo.tags,
+          'polished studio production, crisp mix, balanced dynamics',
+          `${bpm} BPM`,
+        ]
+          .filter(Boolean)
+          .join(', ');
+        description = `Точная студийная реализация вашей идеи в жанре ${effectiveGenres}: ${moodInfo.ru} и выверенный баланс инструментов.`;
+      } else if (targetLabel === 'Variation 02 Cinematic') {
+        const cineInst = [...new Set(['Orchestral Strings', ...instruments, 'Cinematic Percussion'])].slice(0, 5);
+        instruments = cineInst;
+        variationPrompt = [
+          vocalTag,
+          `Cinematic ${effectiveGenres}`,
+          'widescreen hybrid score',
+          cineInst.join(', '),
+          matchedTags.slice(0, 2).join(', '),
+          moodInfo.tags,
+          'sweeping atmospheric risers, dramatic build-up, lush hall reverb, Dolby-style depth',
+          `${Math.max(70, bpm - 4)} BPM`,
+        ]
+          .filter(Boolean)
+          .join(', ');
+        description = `Широкоформатное кинематографичное переосмысление с объёмной реверберацией, плавным нарастанием и выразительной драматургией.`;
+        titlePool = ['Horizon Overture', 'Neon Symphony', 'Echoes in Motion', 'Cinematic Pulse', 'Dawn Overdrive', 'Velvet Cinema'];
+      } else {
+        const expInst = [...new Set([...instruments.slice(0, 3), 'Modular Synths', 'Glitch Percussion'])].slice(0, 5);
+        instruments = expInst;
+        variationPrompt = [
+          vocalTag,
+          `Experimental ${effectiveGenres}`,
+          'avant-garde electronic fusion',
+          expInst.join(', '),
+          matchedTags.slice(0, 2).join(', '),
+          moodInfo.tags,
+          'inventive sound design, syncopated polyrhythms, analog tape warp, wide stereo movement',
+          `${bpm + 6} BPM`,
+        ]
+          .filter(Boolean)
+          .join(', ');
+        description = `Смелая экспериментальная версия с нестандартным саунд-дизайном, модульными текстурами и неожиданным ритмическим развитием.`;
+        titlePool = ['Prism Anomaly', 'Quantum Drift', 'Static Mirage', 'Fractured Echo', 'Liquid Circuit', 'Chrome Paradox'];
+      }
+
+      if (previousPrompt && variationPrompt === previousPrompt) {
+        variationPrompt = `${variationPrompt}, fresh arrangement, warm analog master`;
+      }
+
+      const title = pickRandomDistinct(titlePool, 1, seedOffset + Math.floor(Math.random() * 100))[0];
+      const now = Date.now();
+
+      return {
+        id: `prompt_${now}_${seedOffset}_${Math.random().toString(36).slice(2, 7)}`,
+        variationLabel: targetLabel,
+        title,
+        description,
+        prompt: variationPrompt,
+        genre: effectiveGenres,
+        mood: form.mood,
+        instruments,
+        tempo: `${form.tempo} • ${bpm} BPM`,
+        createdAt: now,
+      };
+    }
+
+    function buildLocalSunoPrompts(form) {
+      return [
+        buildLocalSingleVariation(form, 'Variation 01 Original', 1),
+        buildLocalSingleVariation(form, 'Variation 02 Cinematic', 2),
+        buildLocalSingleVariation(form, 'Variation 03 Experimental', 3),
+      ];
     }
 
     async function generateThreePromptsWithGemini(form) {
@@ -3269,37 +3306,31 @@ RULES:
         },
       };
 
-      const response = await sunoFetchWithBackoff(apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await response.json();
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-
-      if (!rawText) {
-        throw new Error('Gemini вернул пустой ответ. Попробуйте уточнить описание и повторить.');
-      }
-
-      let parsed;
       try {
-        parsed = JSON.parse(rawText);
-      } catch {
-        throw new Error('Не удалось разобрать ответ от Gemini. Повторите попытку.');
-      }
+        const response = await sunoFetchWithBackoff(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
 
-      if (!Array.isArray(parsed) || parsed.length === 0) {
-        throw new Error('Gemini не вернул ожидаемые вариации. Повторите попытку.');
-      }
+        const data = await response.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error('Empty response');
 
-      const now = Date.now();
-      return parsed.slice(0, 3).map((item, idx) => ({
-        ...item,
-        id: `prompt_${now}_${idx}_${Math.random().toString(36).slice(2, 7)}`,
-        instruments: Array.isArray(item.instruments) ? item.instruments.slice(0, 5) : [],
-        createdAt: now,
-      }));
+        const parsed = JSON.parse(rawText);
+        if (!Array.isArray(parsed) || parsed.length === 0) throw new Error('Invalid response');
+
+        const now = Date.now();
+        return parsed.slice(0, 3).map((item, idx) => ({
+          ...item,
+          id: `prompt_${now}_${idx}_${Math.random().toString(36).slice(2, 7)}`,
+          instruments: Array.isArray(item.instruments) ? item.instruments.slice(0, 5) : [],
+          createdAt: now,
+        }));
+      } catch (_err) {
+        await new Promise((resolve) => setTimeout(resolve, 450));
+        return buildLocalSunoPrompts(form);
+      }
     }
 
     async function regenerateSingleVariationWithGemini(form, targetLabel, previousPrompt) {
@@ -3355,27 +3386,34 @@ Return ONLY valid JSON matching the schema.`;
         },
       };
 
-      const response = await sunoFetchWithBackoff(apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
+      try {
+        const response = await sunoFetchWithBackoff(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
 
-      const data = await response.json();
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        const data = await response.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error('Empty response');
 
-      if (!rawText) {
-        throw new Error('Gemini вернул пустой ответ при перегенерации.');
+        const parsed = JSON.parse(rawText);
+        return {
+          ...parsed,
+          variationLabel: targetLabel,
+          id: `prompt_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          instruments: Array.isArray(parsed.instruments) ? parsed.instruments.slice(0, 5) : [],
+          createdAt: Date.now(),
+        };
+      } catch (_err) {
+        await new Promise((resolve) => setTimeout(resolve, 350));
+        return buildLocalSingleVariation(
+          form,
+          targetLabel,
+          Math.floor(Math.random() * 50) + 1,
+          previousPrompt
+        );
       }
-
-      const parsed = JSON.parse(rawText);
-      return {
-        ...parsed,
-        variationLabel: targetLabel,
-        id: `prompt_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-        instruments: Array.isArray(parsed.instruments) ? parsed.instruments.slice(0, 5) : [],
-        createdAt: Date.now(),
-      };
     }
 
     const SunoPromptLabPage = ({ onBack, showNext = false, onNext }) => {
